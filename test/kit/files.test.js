@@ -95,6 +95,13 @@ describe('files', () => {
       ;(await kit.readFile({ treeId, path: 'a.js' })).content.should.equal('$&$1$$')
     })
 
+    it('refuses an edit that would change nothing, saying what to send', async () => {
+      const { kit, treeId } = await withTree()
+      await kit.writeFile({ treeId, path: 'a.js', content: 'x', actor: human })
+      await kit.editFile({ treeId, path: 'a.js', oldString: 'x', newString: 'x', actor: human })
+        .should.be.rejectedWith({ message: /same as the text it replaces, so nothing would change; send newString/ })
+    })
+
     it('refuses a string that is missing or occurs more than once', async () => {
       const { kit, treeId } = await withTree()
       await kit.writeFile({ treeId, path: 'a.js', content: 'x x x', actor: human })
