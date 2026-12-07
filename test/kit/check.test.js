@@ -47,6 +47,60 @@ describe('checks', () => {
     ])
   })
 
+  it('says when a script uses a name nothing declares, and which file exports it', async () => {
+    const { kit, treeId } = await withTree()
+    await kit.writeFile({ treeId, path: 'data.js', content: 'export function loadRows () { return [] }\nexport function saveRows (rows) { return rows }\n', actor: human })
+    const { problems } = await kit.writeFile({
+      treeId,
+      path: 'app.js',
+      content: 'import { loadRows } from "./data.js"\nconst rows = loadRows()\nsaveRows(rows)\nrender(rows)\nfunction show () { return rows.length + missing }\nshow()\n',
+      actor: human
+    })
+    messages(problems).should.eql([
+      'app.js:3 saveRows is not defined: nothing here declares or imports it, and it is not the browser\'s; data.js exports it, so import it',
+      'app.js:4 render is not defined: nothing here declares or imports it, and it is not the browser\'s',
+      'app.js:5 missing is not defined: nothing here declares or imports it, and it is not the browser\'s'
+    ])
+  })
+
+  it('takes a name as defined when the file, the browser or a typeof says so', () => {
+    const fine = [
+      'run()\nfunction run () { return later }\nvar later = 1\n',
+      'import * as api from "./a.js"\nimport d, { n as m } from "./a.js"\napi.x(d, m)\n',
+      'const A = class B { #p = 1; m () { return B } }\nconst f = function g () { return g }\nnew A(); f()\n',
+      'try { x() } catch ({ message }) { console.log(message) }\nfunction x () { return arguments.length + new.target }\n',
+      'document.querySelector("a"); fetch(location.href); new URL(import.meta.url); structuredClone({}); localStorage.x\ncustomElements.define("x-a", class extends HTMLElement {})\nawait Promise.resolve()\n',
+      'if (typeof gtag !== "undefined") gtag("event")\n',
+      'window.app = {}; globalThis["store"] = {}; Object.assign(window, { go })\nfunction go () { return app && store }\n',
+      'export { q } from "./a.js"\nexport * as ns from "./a.js"\n'
+    ]
+    for (const text of fine) should(analyze('a.js', text).free).eql([])
+    analyze('a.js', 'const o = { title }\ntotal = 1\nprocess.env.X\n').free.map((use) => use.name).should.eql(['title', 'total', 'process'])
+    // JSX and TypeScript are not what a browser runs: their names are not read.
+    should(analyze('a.tsx', 'declare const shop: { name: string }\nexport const C = () => <b>{shop.name}{nothing}</b>\n').free).eql([])
+  })
+
+  it('knows the names a tree\'s scripts make global, and takes a tree at its word when a script comes from elsewhere', async () => {
+    const { kit, treeId } = await withTree()
+    await kit.writeFile({ treeId, path: 'helpers.js', content: 'function money (n) { return "$" + n }\nconst RATE = 2\ncount = 0\n', actor: human })
+    await kit.writeFile({ treeId, path: 'setup.js', content: 'window.app = { name: "shop" }\n', actor: human })
+    const page = '<!doctype html>\n<script src="helpers.js"></script>\n<script type="module" src="setup.js"></script>\n<script>\nvar title = app.name\nfunction greet () { return money(RATE) + title + count + nowhere }\n</script>\n<script type="module">\ngreet()\ntitle.trim()\nlost()\n</script>\n'
+    const { problems } = await kit.writeFile({ treeId, path: 'index.html', content: page, actor: human })
+    messages(problems).should.eql([
+      'index.html:6 nowhere is not defined: nothing here declares or imports it, and it is not the browser\'s',
+      'index.html:11 lost is not defined: nothing here declares or imports it, and it is not the browser\'s'
+    ])
+    // A module's top-level names are its own: another script cannot use them.
+    await kit.writeFile({ treeId, path: 'helpers.js', content: 'export function money (n) { return "$" + n }\n', actor: human })
+    const moved = await kit.writeFile({ treeId, path: 'index.html', content: page.replace('<script src="helpers.js">', '<script type="module" src="helpers.js">'), actor: human })
+    messages(moved.problems).filter((message) => /money|RATE/.test(message)).should.eql([
+      'index.html:6 money is not defined: nothing here declares or imports it, and it is not the browser\'s; helpers.js exports it, so import it',
+      'index.html:6 RATE is not defined: nothing here declares or imports it, and it is not the browser\'s'
+    ])
+    const elsewhere = await kit.writeFile({ treeId, path: 'index.html', content: page + '<script src="https://cdn.example.com/chart.js"></script>\n', actor: human })
+    messages(elsewhere.problems).should.eql([])
+  })
+
   it('returns the tree\'s problems with every write', async () => {
     const { kit, treeId } = await withTree()
     const { problems } = await kit.writeFile({ treeId, path: 'index.html', content: '<link rel="stylesheet" href="style.css">\n<script type="module" src="app.js"></script>\n', actor: human })

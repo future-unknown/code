@@ -45,7 +45,8 @@ like pages, and a tree's history is its changes.
    you are creating it or replacing most of it.
 3. **Read the problems.** Every write returns the tree's `problems` after
    it: files that do not parse, imports and page references that point at
-   nothing, packages not in the import map. Fix them before you stop. They
+   nothing, names a file does not export, names a script uses that nothing
+   declares or imports, packages not in the import map. Fix them before you stop. They
    are reported, never refused, so a change across several files can pass
    through a broken state on the way.
 4. **On conflict, re-read and retry.** A write with `ifRevision` (or a

@@ -1,6 +1,6 @@
 {
   "name": "code",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "private": true,
   "description": "Source trees held in Known: files with history, edited over an API by any agent, checked on every write",
   "type": "module",
@@ -30,10 +30,13 @@
     }
   },
   "dependencies": {
+    "acorn": "^8.19.0",
     "diff": "^9.0.0",
     "es-module-lexer": "^3.0.4",
     "esbuild": "^0.28.2",
+    "eslint-scope": "^9.1.2",
     "express": "^5.3.0",
+    "globals": "^17.15.0",
     "parse5": "^8.0.1",
     "semver": "^7.8.5"
   },
