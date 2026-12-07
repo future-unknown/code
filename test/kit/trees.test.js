@@ -1,6 +1,6 @@
 import should from 'should'
 import { createTestKit, human } from './helpers.js'
-import { AlreadyExistsError, ValidationError, STARTERS } from '../../lib/kit/index.js'
+import { AlreadyExistsError, NotFoundError, ValidationError, STARTERS } from '../../lib/kit/index.js'
 
 describe('trees', () => {
   it('creates an empty tree with no change', async () => {
@@ -41,6 +41,21 @@ describe('trees', () => {
     updated.should.match({ title: 'Alpha', description: 'first' })
     ;(await kit.updateTree({ treeId: tree.id, description: null })).should.match({ title: 'Alpha', description: null })
     await kit.updateTree({ treeId: tree.id }).should.be.rejectedWith(ValidationError)
+  })
+
+  it('deletes a tree: it leaves every list, nothing reaches it, and its name is free again', async () => {
+    const { kit, db } = await createTestKit()
+    const { tree } = await kit.createTree({ name: 'alpha', starter: 'html', actor: human })
+    ;(await kit.deleteTree({ treeId: tree.id })).name.should.equal('alpha')
+    ;(await kit.listTrees()).should.eql([])
+    should(await kit.findTree({ name: 'alpha' })).be.null()
+    await kit.getTree({ treeId: tree.id }).should.be.rejectedWith(NotFoundError)
+    await kit.listFiles({ treeId: tree.id }).should.be.rejectedWith(NotFoundError)
+    await kit.deleteTree({ treeId: tree.id }).should.be.rejectedWith(NotFoundError)
+    // Its files stay in the store.
+    db.prepare('SELECT COUNT(*) AS n FROM code_files WHERE tree_id = ?').get(tree.id).n.should.be.above(0)
+    const again = await kit.createTree({ name: 'alpha', actor: human })
+    again.tree.id.should.not.equal(tree.id)
   })
 
   it('keeps its tables apart from anything else in the database', async () => {

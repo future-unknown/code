@@ -34,6 +34,7 @@ The kit is handed a better-sqlite3 connection and never opens one. Its tables ar
 | `code.list` | every tree the caller may read |
 | `code.create {name, title?, description?, starter?}` | a new tree, empty or from a starter (`html`) |
 | `code.update {tree, title?, description?}` | what a tree says about itself |
+| `code.delete {tree, confirm}` | delete a tree, confirmed by its name; its files stay in the store, its name is free again |
 | `code.tree {path, depth?, changeId?}` | files and folders, folders first |
 | `code.read {path, offset?, limit?, changeId?}` | a file: text as `content`, binary as `base64` |
 | `code.write {path, content \| base64, ifRevision?, message?}` | a file whole |

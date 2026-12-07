@@ -86,6 +86,15 @@ describe('api', () => {
     await human.move('hello:style.css', 'other:style.css').should.be.rejectedWith(InvalidMoveError)
   })
 
+  it('deletes a tree only when its name is confirmed', async () => {
+    await human.create('scratch')
+    await human.delete('scratch', { confirm: 'hello' }).should.be.rejectedWith(/to delete the scratch tree, confirm its name/)
+    await human.delete('scratch').should.be.rejectedWith(/confirm is required/)
+    ;(await human.delete('scratch', { confirm: 'scratch' })).should.eql({ tree: 'scratch', deleted: true })
+    ;(await human.list()).map((tree) => tree.name).should.not.containEql('scratch')
+    await human.delete('scratch', { confirm: 'scratch' }).should.be.rejectedWith(NotFoundError)
+  })
+
   it('greps, pins, restores and checks', async () => {
     ;(await human.grep('Hello', 'hello:')).matches.should.match([{ address: 'hello:index.html' }])
     ;(await human.pin('hello', 'preact')).package.version.should.equal('1.2.3')
