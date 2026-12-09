@@ -22,6 +22,32 @@ describe('trees', () => {
     change.files.map((file) => file.action).should.eql(['created', 'created', 'created', 'created'])
   })
 
+  it('starts an app with its packages pinned in the same change, and no problems', async () => {
+    const { kit } = await createTestKit()
+    const { tree, changeId, problems } = await kit.createTree({ name: 'portal', starter: 'app', actor: human })
+    tree.files.should.equal(5)
+    problems.should.deepEqual([])
+    const [change] = await kit.getChanges({ treeId: tree.id })
+    change.id.should.equal(changeId)
+    change.message.should.equal('start from the app starter')
+    const map = JSON.parse((await kit.readFile({ treeId: tree.id, path: 'imports.json' })).content)
+    Object.keys(map.imports).should.deepEqual([
+      '@future-unknown/known-vision', '@future-unknown/known-vision/', '@future-unknown/methodry', '@future-unknown/methodry/'
+    ])
+    // what the page imports is what the map pins
+    const app = (await kit.readFile({ treeId: tree.id, path: 'app.js' })).content
+    app.should.match(/from '@future-unknown\/known-vision'/)
+    app.should.match(/from '@future-unknown\/methodry'/)
+  })
+
+  it('leaves no tree behind when a starter\'s package cannot be resolved', async () => {
+    const { kit } = await createTestKit({ resolvePackage: async () => { throw new Error('registry unreachable') } })
+    await kit.createTree({ name: 'portal', starter: 'app', actor: human }).should.be.rejectedWith(/registry unreachable/)
+    ;(await kit.findTree({ name: 'portal' }) === null).should.equal(true)
+    // a starter with no packages asks the registry nothing
+    ;(await kit.createTree({ name: 'plain', starter: 'html', actor: human })).tree.files.should.equal(4)
+  })
+
   it('refuses a taken name, a bad name, and an unknown starter', async () => {
     const { kit } = await createTestKit()
     await kit.createTree({ name: 'hello', actor: human })

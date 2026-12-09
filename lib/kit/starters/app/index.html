@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Site</title>
+    <!-- The site's icon: Known shows it beside the site's name. Make it the site's own. -->
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+    <!-- Publishing adds two things to this page: the tree's import map (imports.json, which code_pin
+         writes; never write an import map here), and the site's settings for signing in with Known
+         (the known-site element, which app.js reads). Sign-in works at the site's published address. -->
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1 id="title">Site</h1>
+      <p id="who"></p>
+      <button id="sign" type="button" hidden></button>
+    </header>
+    <p id="status" role="status"></p>
+    <main id="main" hidden>
+      <nav aria-label="Pages">
+        <select id="wikis" aria-label="Wiki" hidden></select>
+        <ul id="pages"></ul>
+      </nav>
+      <article>
+        <h2 id="page-title"></h2>
+        <pre id="page-content"></pre>
+        <table id="records" hidden></table>
+      </article>
+    </main>
+  </body>
+</html>

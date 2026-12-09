@@ -75,4 +75,4 @@ like pages, and a tree's history is its changes.
 
 `code.create {name, starter: 'html'}` begins with a page, a stylesheet, a
 module script and an icon (`favicon.svg`, linked from the page; Known shows a
-site's icon beside its name, so make it the site's own), with no problems. Without a starter the tree is empty.
+site's icon beside its name, so make it the site's own), with no problems. `starter: 'app'` begins with a site that signs people in with Known, lists the wikis it reads and shows their pages and records, kept current as they change: Known's library for sites and its client are pinned in `imports.json` as part of the same change, and `app.js` ends with how to read and write records. Without a starter the tree is empty.

@@ -1,0 +1,101 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 1.5rem 1rem;
+  color: #2a2a22;
+  background: #f7f4e9;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  max-width: 60rem;
+  margin: 0 auto 1rem;
+}
+
+header h1 {
+  font-size: 1.25rem;
+  margin: 0;
+  flex: 1;
+}
+
+header p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+button,
+select {
+  font: inherit;
+  padding: 0.25rem 0.75rem;
+}
+
+#status {
+  max-width: 60rem;
+  margin: 0 auto 1rem;
+  font-size: 0.875rem;
+}
+
+#status[data-kind='error'] {
+  color: #a11;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  gap: 2rem;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+nav ul {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+nav li button {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
+nav li button[aria-current='page'] {
+  background: #2a2a22;
+  color: #f7f4e9;
+}
+
+article h2 {
+  margin-top: 0;
+}
+
+pre {
+  white-space: pre-wrap;
+  font: inherit;
+  margin: 0;
+}
+
+table {
+  border-collapse: collapse;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+th,
+td {
+  border-bottom: 1px solid #d8d3c0;
+  padding: 0.25rem 0.75rem 0.25rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+@media (max-width: 40rem) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
