@@ -70,17 +70,26 @@ nav li button[aria-current='page'] {
   color: #f7f4e9;
 }
 
+/* A grid column is as wide as its widest line unless told it may shrink. */
+article {
+  min-width: 0;
+}
+
 article h2 {
   margin-top: 0;
 }
 
 pre {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font: inherit;
   margin: 0;
 }
 
+/* A table with many fields scrolls sideways within the page. */
 table {
+  display: block;
+  overflow-x: auto;
   border-collapse: collapse;
   margin-top: 1rem;
   font-size: 0.875rem;
@@ -92,6 +101,17 @@ td {
   padding: 0.25rem 0.75rem 0.25rem 0;
   text-align: left;
   vertical-align: top;
+}
+
+th {
+  white-space: nowrap;
+}
+
+/* Long values wrap within a column no narrower than a few words. */
+td {
+  min-width: 8rem;
+  max-width: 24rem;
+  overflow-wrap: break-word;
 }
 
 @media (max-width: 40rem) {
